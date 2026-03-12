@@ -340,6 +340,11 @@ public sealed partial class CopilotSession : IAsyncDisposable
         _toolHandlers.Clear();
         foreach (var tool in tools)
         {
+            if (NativeToolFactory.IsNativeTool(tool))
+            {
+                continue;
+            }
+
             _toolHandlers.Add(tool.Name, tool);
         }
     }

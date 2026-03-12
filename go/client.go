@@ -103,6 +103,36 @@ type Client struct {
 	RPC *rpc.ServerRpc
 }
 
+func serializeTool(tool Tool) toolDefinition {
+	definition := toolDefinition{
+		Name:                 tool.Name,
+		Description:          tool.Description,
+		OverridesBuiltInTool: tool.OverridesBuiltInTool,
+	}
+
+	if tool.Type == "native" {
+		definition.Type = "native"
+		definition.NativeProperties = tool.NativeProperties
+		return definition
+	}
+
+	definition.Type = "function"
+	definition.Parameters = tool.Parameters
+	return definition
+}
+
+func serializeTools(tools []Tool) []toolDefinition {
+	if len(tools) == 0 {
+		return nil
+	}
+
+	definitions := make([]toolDefinition, 0, len(tools))
+	for _, tool := range tools {
+		definitions = append(definitions, serializeTool(tool))
+	}
+	return definitions
+}
+
 // NewClient creates a new Copilot CLI client with the given options.
 //
 // If options is nil, default options are used (spawns CLI server using stdio).
@@ -197,11 +227,6 @@ func NewClient(options *ClientOptions) *Client {
 	// Default Env to current environment if not set
 	if opts.Env == nil {
 		opts.Env = os.Environ()
-	}
-
-	// Check environment variable for CLI path
-	if cliPath := os.Getenv("COPILOT_CLI_PATH"); cliPath != "" {
-		opts.CLIPath = cliPath
 	}
 
 	client.options = opts
@@ -496,7 +521,7 @@ func (c *Client) CreateSession(ctx context.Context, config *SessionConfig) (*Ses
 	req.ClientName = config.ClientName
 	req.ReasoningEffort = config.ReasoningEffort
 	req.ConfigDir = config.ConfigDir
-	req.Tools = config.Tools
+	req.Tools = serializeTools(config.Tools)
 	req.SystemMessage = config.SystemMessage
 	req.AvailableTools = config.AvailableTools
 	req.ExcludedTools = config.ExcludedTools
@@ -617,7 +642,7 @@ func (c *Client) ResumeSessionWithOptions(ctx context.Context, sessionID string,
 	req.Model = config.Model
 	req.ReasoningEffort = config.ReasoningEffort
 	req.SystemMessage = config.SystemMessage
-	req.Tools = config.Tools
+	req.Tools = serializeTools(config.Tools)
 	req.Provider = config.Provider
 	req.AvailableTools = config.AvailableTools
 	req.ExcludedTools = config.ExcludedTools

@@ -444,7 +444,9 @@ type SessionConfig struct {
 type Tool struct {
 	Name                 string         `json:"name"`
 	Description          string         `json:"description,omitempty"`
+	Type                 string         `json:"type,omitempty"`
 	Parameters           map[string]any `json:"parameters,omitempty"`
+	NativeProperties     map[string]any `json:"nativeProperties,omitempty"`
 	OverridesBuiltInTool bool           `json:"overridesBuiltInTool,omitempty"`
 	SkipPermission       bool           `json:"skipPermission,omitempty"`
 	Handler              ToolHandler    `json:"-"`
@@ -692,12 +694,21 @@ type SessionLifecycleEventMetadata struct {
 type SessionLifecycleHandler func(event SessionLifecycleEvent)
 
 // createSessionRequest is the request for session.create
+type toolDefinition struct {
+	Name                 string         `json:"name"`
+	Description          string         `json:"description,omitempty"`
+	Type                 string         `json:"type,omitempty"`
+	Parameters           map[string]any `json:"parameters,omitempty"`
+	NativeProperties     map[string]any `json:"nativeProperties,omitempty"`
+	OverridesBuiltInTool bool           `json:"overridesBuiltInTool,omitempty"`
+}
+
 type createSessionRequest struct {
 	Model             string                     `json:"model,omitempty"`
 	SessionID         string                     `json:"sessionId,omitempty"`
 	ClientName        string                     `json:"clientName,omitempty"`
 	ReasoningEffort   string                     `json:"reasoningEffort,omitempty"`
-	Tools             []Tool                     `json:"tools,omitempty"`
+	Tools             []toolDefinition           `json:"tools,omitempty"`
 	SystemMessage     *SystemMessageConfig       `json:"systemMessage,omitempty"`
 	AvailableTools    []string                   `json:"availableTools"`
 	ExcludedTools     []string                   `json:"excludedTools,omitempty"`
@@ -731,7 +742,7 @@ type resumeSessionRequest struct {
 	ClientName        string                     `json:"clientName,omitempty"`
 	Model             string                     `json:"model,omitempty"`
 	ReasoningEffort   string                     `json:"reasoningEffort,omitempty"`
-	Tools             []Tool                     `json:"tools,omitempty"`
+	Tools             []toolDefinition           `json:"tools,omitempty"`
 	SystemMessage     *SystemMessageConfig       `json:"systemMessage,omitempty"`
 	AvailableTools    []string                   `json:"availableTools"`
 	ExcludedTools     []string                   `json:"excludedTools,omitempty"`

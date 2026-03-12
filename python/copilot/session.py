@@ -445,7 +445,7 @@ class CopilotSession:
             if not tools:
                 return
             for tool in tools:
-                if not tool.name or not tool.handler:
+                if tool.type == "native" or not tool.name or not tool.handler:
                     continue
                 self._tool_handlers[tool.name] = tool.handler
 

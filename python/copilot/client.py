@@ -48,6 +48,7 @@ from .types import (
     SessionListFilter,
     SessionMetadata,
     StopError,
+    Tool,
     SubprocessConfig,
     ToolInvocation,
     ToolResult,
@@ -80,6 +81,29 @@ def _get_bundled_cli_path() -> str | None:
         return str(binary_path)
 
     return None
+
+
+def _serialize_tool_definition(tool: Tool) -> dict[str, Any]:
+    definition: dict[str, Any] = {
+        "name": tool.name,
+        "description": tool.description,
+    }
+
+    if tool.overrides_built_in_tool:
+        definition["overridesBuiltInTool"] = True
+
+    if tool.type == "native":
+        definition["type"] = "native"
+        if tool.properties is not None:
+            definition["nativeProperties"] = tool.properties
+        return definition
+
+    definition["type"] = "function"
+    if tool.parameters is not None:
+        definition["parameters"] = tool.parameters
+    if tool.skip_permission:
+        definition["skipPermission"] = True
+    return definition
 
 
 class CopilotClient:
@@ -471,17 +495,7 @@ class CopilotClient:
         tools = cfg.get("tools")
         if tools:
             for tool in tools:
-                definition: dict[str, Any] = {
-                    "name": tool.name,
-                    "description": tool.description,
-                }
-                if tool.parameters:
-                    definition["parameters"] = tool.parameters
-                if tool.overrides_built_in_tool:
-                    definition["overridesBuiltInTool"] = True
-                if tool.skip_permission:
-                    definition["skipPermission"] = True
-                tool_defs.append(definition)
+                tool_defs.append(_serialize_tool_definition(tool))
 
         payload: dict[str, Any] = {}
         if cfg.get("model"):
@@ -667,17 +681,7 @@ class CopilotClient:
         tools = cfg.get("tools")
         if tools:
             for tool in tools:
-                definition: dict[str, Any] = {
-                    "name": tool.name,
-                    "description": tool.description,
-                }
-                if tool.parameters:
-                    definition["parameters"] = tool.parameters
-                if tool.overrides_built_in_tool:
-                    definition["overridesBuiltInTool"] = True
-                if tool.skip_permission:
-                    definition["skipPermission"] = True
-                tool_defs.append(definition)
+                tool_defs.append(_serialize_tool_definition(tool))
 
         payload: dict[str, Any] = {"sessionId": session_id}
 

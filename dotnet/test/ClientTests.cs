@@ -160,6 +160,22 @@ public class ClientTests
     }
 
     [Fact]
+    public void NativeToolFactory_Should_Create_Native_AIFunction_Metadata()
+    {
+        var tool = NativeToolFactory.Create(
+            "web_search",
+            "Search the web",
+            new Dictionary<string, object?> { ["external_web_access"] = false });
+
+        Assert.Equal("web_search", tool.Name);
+        Assert.True(tool.AdditionalProperties.TryGetValue("type", out var typeValue));
+        Assert.Equal("native", typeValue);
+        Assert.True(tool.AdditionalProperties.TryGetValue("nativeProperties", out var nativePropertiesValue));
+        var nativeProperties = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(nativePropertiesValue);
+        Assert.Equal(false, nativeProperties["external_web_access"]);
+    }
+
+    [Fact]
     public void Should_Default_UseLoggedInUser_To_Null()
     {
         var options = new CopilotClientOptions();

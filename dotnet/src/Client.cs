@@ -1507,7 +1507,9 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
     internal record ToolDefinition(
         string Name,
         string? Description,
-        JsonElement Parameters, /* JSON schema */
+        JsonElement? Parameters, /* JSON schema */
+        string? Type = null,
+        Dictionary<string, object?>? NativeProperties = null,
         bool? OverridesBuiltInTool = null,
         bool? SkipPermission = null)
     {
@@ -1515,9 +1517,27 @@ public sealed partial class CopilotClient : IDisposable, IAsyncDisposable
         {
             var overrides = function.AdditionalProperties.TryGetValue("is_override", out var val) && val is true;
             var skipPerm = function.AdditionalProperties.TryGetValue("skip_permission", out var skipVal) && skipVal is true;
-            return new ToolDefinition(function.Name, function.Description, function.JsonSchema,
-                overrides ? true : null,
-                skipPerm ? true : null);
+
+            if (NativeToolFactory.IsNativeTool(function))
+            {
+                return new ToolDefinition(
+                    function.Name,
+                    function.Description,
+                    Parameters: null,
+                    Type: "native",
+                    NativeProperties: NativeToolFactory.GetNativeProperties(function),
+                    OverridesBuiltInTool: overrides ? true : null,
+                    SkipPermission: null);
+            }
+
+            return new ToolDefinition(
+                function.Name,
+                function.Description,
+                function.JsonSchema,
+                Type: "function",
+                NativeProperties: null,
+                OverridesBuiltInTool: overrides ? true : null,
+                SkipPermission: skipPerm ? true : null);
         }
     }
 

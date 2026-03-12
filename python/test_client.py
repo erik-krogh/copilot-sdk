@@ -12,6 +12,7 @@ from copilot import (
     PermissionHandler,
     PermissionRequestResult,
     SubprocessConfig,
+    define_native_tool,
     define_tool,
 )
 from copilot.types import ModelCapabilities, ModelInfo, ModelLimits, ModelSupports
@@ -223,6 +224,77 @@ class TestOverridesBuiltInTool:
             tool_defs = captured["session.resume"]["tools"]
             assert len(tool_defs) == 1
             assert tool_defs[0]["overridesBuiltInTool"] is True
+        finally:
+            await client.force_stop()
+
+
+class TestNativeTools:
+    @pytest.mark.asyncio
+    async def test_native_tool_is_serialized_for_create_session(self):
+        client = CopilotClient({"cli_path": CLI_PATH})
+        await client.start()
+
+        try:
+            captured = {}
+            original_request = client._client.request
+
+            async def mock_request(method, params):
+                captured[method] = params
+                return await original_request(method, params)
+
+            client._client.request = mock_request
+
+            native_tool = define_native_tool(
+                "web_search",
+                properties={"external_web_access": False},
+            )
+
+            await client.create_session(
+                {"tools": [native_tool], "on_permission_request": PermissionHandler.approve_all}
+            )
+
+            tool_defs = captured["session.create"]["tools"]
+            assert len(tool_defs) == 1
+            assert tool_defs[0]["name"] == "web_search"
+            assert tool_defs[0]["type"] == "native"
+            assert tool_defs[0]["nativeProperties"] == {"external_web_access": False}
+            assert "parameters" not in tool_defs[0]
+        finally:
+            await client.force_stop()
+
+    @pytest.mark.asyncio
+    async def test_native_tool_is_serialized_for_resume_session(self):
+        client = CopilotClient({"cli_path": CLI_PATH})
+        await client.start()
+
+        try:
+            session = await client.create_session(
+                {"on_permission_request": PermissionHandler.approve_all}
+            )
+
+            captured = {}
+            original_request = client._client.request
+
+            async def mock_request(method, params):
+                captured[method] = params
+                return await original_request(method, params)
+
+            client._client.request = mock_request
+
+            native_tool = define_native_tool(
+                "web_search",
+                properties={"external_web_access": False},
+            )
+
+            await client.resume_session(
+                session.session_id,
+                {"tools": [native_tool], "on_permission_request": PermissionHandler.approve_all},
+            )
+
+            tool_defs = captured["session.resume"]["tools"]
+            assert len(tool_defs) == 1
+            assert tool_defs[0]["type"] == "native"
+            assert tool_defs[0]["nativeProperties"] == {"external_web_access": False}
         finally:
             await client.force_stop()
 

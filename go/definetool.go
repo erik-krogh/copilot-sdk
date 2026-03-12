@@ -34,8 +34,21 @@ func DefineTool[T any, U any](name, description string, handler func(T, ToolInvo
 	return Tool{
 		Name:        name,
 		Description: description,
+		Type:        "function",
 		Parameters:  schema,
 		Handler:     createTypedHandler(handler),
+	}
+}
+
+// DefineNativeTool creates a provider-hosted/native tool definition.
+// Native tools are forwarded to the CLI/runtime for Responses API execution and
+// do not execute a local Go handler.
+func DefineNativeTool(name, description string, properties map[string]any) Tool {
+	return Tool{
+		Name:             name,
+		Description:      description,
+		Type:             "native",
+		NativeProperties: properties,
 	}
 }
 

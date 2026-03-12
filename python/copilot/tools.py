@@ -174,6 +174,30 @@ def define_tool(
     return decorator
 
 
+def define_native_tool(
+    name: str,
+    *,
+    description: str | None = None,
+    properties: dict[str, Any] | None = None,
+    overrides_built_in_tool: bool = False,
+) -> Tool:
+    """
+    Define a provider-hosted/native tool.
+
+    Native tools are forwarded to the CLI/runtime for Responses API execution and
+    do not execute a local Python handler.
+    """
+
+    return Tool(
+        name=name,
+        description=description or "",
+        handler=None,
+        overrides_built_in_tool=overrides_built_in_tool,
+        type="native",
+        properties=properties,
+    )
+
+
 def _is_pydantic_model(t: Any) -> bool:
     """Check if a type is a Pydantic BaseModel subclass."""
     try:

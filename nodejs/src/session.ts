@@ -30,6 +30,7 @@ import type {
     UserInputRequest,
     UserInputResponse,
 } from "./types.js";
+import { isLocalTool } from "./toolUtils.js";
 
 export const NO_RESULT_PERMISSION_V2_ERROR =
     "Permission handlers cannot return 'no-result' when connected to a protocol v2 server.";
@@ -463,7 +464,9 @@ export class CopilotSession {
         }
 
         for (const tool of tools) {
-            this.toolHandlers.set(tool.name, tool.handler);
+            if (isLocalTool(tool)) {
+                this.toolHandlers.set(tool.name, tool.handler);
+            }
         }
     }
 

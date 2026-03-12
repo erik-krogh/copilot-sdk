@@ -279,7 +279,7 @@ func (s *Session) registerTools(tools []Tool) {
 
 	s.toolHandlers = make(map[string]ToolHandler)
 	for _, tool := range tools {
-		if tool.Name == "" || tool.Handler == nil {
+		if tool.Type == "native" || tool.Name == "" || tool.Handler == nil {
 			continue
 		}
 		s.toolHandlers[tool.Name] = tool.Handler

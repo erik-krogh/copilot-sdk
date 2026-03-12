@@ -10,7 +10,7 @@
 
 export { CopilotClient } from "./client.js";
 export { CopilotSession, type AssistantMessageEvent } from "./session.js";
-export { defineTool, approveAll } from "./types.js";
+export { defineNativeTool, defineTool, approveAll } from "./types.js";
 export type {
     ConnectionState,
     CopilotClientOptions,
@@ -22,6 +22,7 @@ export type {
     MCPLocalServerConfig,
     MCPRemoteServerConfig,
     MCPServerConfig,
+    LocalTool,
     MessageOptions,
     ModelBilling,
     ModelCapabilities,
@@ -45,6 +46,7 @@ export type {
     SystemMessageAppendConfig,
     SystemMessageConfig,
     SystemMessageReplaceConfig,
+    NativeTool,
     TelemetryConfig,
     TraceContext,
     TraceContextProvider,

@@ -33,6 +33,7 @@ import type {
     ForegroundSessionInfo,
     GetAuthStatusResponse,
     GetStatusResponse,
+    LocalTool,
     ModelInfo,
     ResumeSessionConfig,
     SessionConfig,
@@ -51,6 +52,7 @@ import type {
     TraceContextProvider,
     TypedSessionLifecycleHandler,
 } from "./types.js";
+import { isNativeTool } from "./toolUtils.js";
 
 /**
  * Minimum protocol version this SDK can communicate with.
@@ -73,12 +75,33 @@ function isZodSchema(value: unknown): value is { toJSONSchema(): Record<string, 
 /**
  * Convert tool parameters to JSON schema format for sending to CLI
  */
-function toJsonSchema(parameters: Tool["parameters"]): Record<string, unknown> | undefined {
+function toJsonSchema(parameters: LocalTool["parameters"]): Record<string, unknown> | undefined {
     if (!parameters) return undefined;
     if (isZodSchema(parameters)) {
         return parameters.toJSONSchema();
     }
     return parameters;
+}
+
+function serializeTool(tool: Tool): Record<string, unknown> {
+    if (isNativeTool(tool)) {
+        return {
+            name: tool.name,
+            description: tool.description ?? "",
+            type: "native",
+            nativeProperties: tool.properties,
+            overridesBuiltInTool: tool.overridesBuiltInTool,
+        };
+    }
+
+    return {
+        name: tool.name,
+        description: tool.description ?? "",
+        type: "function",
+        parameters: toJsonSchema(tool.parameters),
+        overridesBuiltInTool: tool.overridesBuiltInTool,
+        skipPermission: tool.skipPermission,
+    };
 }
 
 function getNodeExecPath(): string {
@@ -595,13 +618,7 @@ export class CopilotClient {
                 sessionId,
                 clientName: config.clientName,
                 reasoningEffort: config.reasoningEffort,
-                tools: config.tools?.map((tool) => ({
-                    name: tool.name,
-                    description: tool.description,
-                    parameters: toJsonSchema(tool.parameters),
-                    overridesBuiltInTool: tool.overridesBuiltInTool,
-                    skipPermission: tool.skipPermission,
-                })),
+                tools: config.tools?.map(serializeTool),
                 systemMessage: config.systemMessage,
                 availableTools: config.availableTools,
                 excludedTools: config.excludedTools,
@@ -704,13 +721,7 @@ export class CopilotClient {
                 systemMessage: config.systemMessage,
                 availableTools: config.availableTools,
                 excludedTools: config.excludedTools,
-                tools: config.tools?.map((tool) => ({
-                    name: tool.name,
-                    description: tool.description,
-                    parameters: toJsonSchema(tool.parameters),
-                    overridesBuiltInTool: tool.overridesBuiltInTool,
-                    skipPermission: tool.skipPermission,
-                })),
+                tools: config.tools?.map(serializeTool),
                 provider: config.provider,
                 requestPermission: true,
                 requestUserInput: !!config.onUserInputRequest,

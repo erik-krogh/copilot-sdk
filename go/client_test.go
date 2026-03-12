@@ -223,6 +223,26 @@ func TestClient_URLParsing(t *testing.T) {
 	})
 }
 
+func TestSerializeTool_NativeTool(t *testing.T) {
+	tool := DefineNativeTool("web_search", "Search the web", map[string]any{
+		"external_web_access": false,
+	})
+
+	definition := serializeTool(tool)
+	if definition.Type != "native" {
+		t.Fatalf("expected native type, got %q", definition.Type)
+	}
+	if definition.Name != "web_search" {
+		t.Fatalf("expected name web_search, got %q", definition.Name)
+	}
+	if definition.Parameters != nil {
+		t.Fatalf("expected parameters to be nil, got %#v", definition.Parameters)
+	}
+	if definition.NativeProperties["external_web_access"] != false {
+		t.Fatalf("expected nativeProperties to include external_web_access=false, got %#v", definition.NativeProperties)
+	}
+}
+
 func TestClient_AuthOptions(t *testing.T) {
 	t.Run("should accept GitHubToken option", func(t *testing.T) {
 		client := NewClient(&ClientOptions{

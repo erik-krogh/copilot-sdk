@@ -164,6 +164,7 @@ using var subscription = client.On(SessionLifecycleEventTypes.Foreground, evt =>
 ```
 
 **Lifecycle Event Types:**
+
 - `SessionLifecycleEventTypes.Created` - A new session was created
 - `SessionLifecycleEventTypes.Deleted` - A session was deleted
 - `SessionLifecycleEventTypes.Updated` - A session was updated
@@ -424,6 +425,25 @@ var session = await client.CreateSessionAsync(new SessionConfig
 ```
 
 When Copilot invokes `lookup_issue`, the client automatically runs your handler and responds to the CLI. Handlers can return any JSON-serializable value (automatically wrapped), or a `ToolResultAIContent` wrapping a `ToolResultObject` for full control over result metadata.
+
+The SDK also supports provider-hosted native tools via `NativeToolFactory.Create`. This is useful for Responses API tools such as `web_search`, where the tool definition is supplied by your code but execution happens on the model provider side instead of through a local .NET handler.
+
+```csharp
+var webSearch = NativeToolFactory.Create(
+    "web_search",
+    "Search the web",
+    new Dictionary<string, object?> { ["external_web_access"] = false });
+
+var session = await client.CreateSessionAsync(new SessionConfig
+{
+    Model = "gpt-5.4",
+    Tools = [webSearch],
+    AvailableTools = ["web_search"],
+    OnPermissionRequest = PermissionHandler.ApproveAll,
+});
+```
+
+Native tools require a Responses API-compatible model/provider. The SDK forwards them to the CLI/runtime, which rejects them on non-Responses paths.
 
 #### Overriding Built-in Tools
 

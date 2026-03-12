@@ -237,6 +237,26 @@ session = await client.create_session({
 
 The SDK automatically handles `tool.call`, executes your handler (sync or async), and responds with the final result when the tool completes.
 
+The SDK also supports provider-hosted native tools via `define_native_tool`. This is useful for Responses API tools such as `web_search`, where the tool definition is supplied by your code but execution happens on the model provider side instead of through a local Python handler.
+
+```python
+from copilot import CopilotClient, define_native_tool
+
+session = await client.create_session({
+    "model": "gpt-5.4",
+    "tools": [
+        define_native_tool(
+            "web_search",
+            properties={"external_web_access": False},
+        )
+    ],
+    "available_tools": ["web_search"],
+    "on_permission_request": PermissionHandler.approve_all,
+})
+```
+
+Native tools require a Responses API-compatible model/provider. The SDK forwards them to the CLI/runtime, which rejects them on non-Responses paths.
+
 #### Overriding Built-in Tools
 
 If you register a tool with the same name as a built-in CLI tool (e.g. `edit_file`, `read_file`), the SDK will throw an error unless you explicitly opt in by setting `overrides_built_in_tool=True`. This flag signals that you intend to replace the built-in tool with your custom implementation.

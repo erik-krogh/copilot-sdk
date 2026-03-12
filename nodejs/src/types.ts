@@ -222,12 +222,12 @@ export interface ZodSchema<T = unknown> {
 }
 
 /**
- * Tool definition. Parameters can be either:
+ * Callback-backed local tool definition. Parameters can be either:
  * - A Zod schema (provides type inference for handler)
  * - A raw JSON schema object
  * - Omitted (no parameters)
  */
-export interface Tool<TArgs = unknown> {
+export interface LocalTool<TArgs = unknown> {
     name: string;
     description?: string;
     parameters?: ZodSchema<TArgs> | Record<string, unknown>;
@@ -245,6 +245,32 @@ export interface Tool<TArgs = unknown> {
 }
 
 /**
+ * Provider-hosted/native tool definition. These tools execute server-side via
+ * the Responses API instead of invoking a local SDK handler.
+ */
+export interface NativeTool {
+    type: "native";
+    /**
+     * Provider tool name/type (for example: "web_search").
+     */
+    name: string;
+    description?: string;
+    /**
+     * Optional provider-specific configuration. The runtime serializes this as
+     * `{ type: name, ...properties }` in the Responses API tool list.
+     */
+    properties?: Record<string, unknown>;
+    /**
+     * When true, explicitly indicates this tool is intended to override a built-in tool
+     * of the same name. If not set and the name clashes with a built-in tool, the runtime
+     * will return an error.
+     */
+    overridesBuiltInTool?: boolean;
+}
+
+export type Tool<TArgs = unknown> = LocalTool<TArgs> | NativeTool;
+
+/**
  * Helper to define a tool with Zod schema and get type inference for the handler.
  * Without this helper, TypeScript cannot infer handler argument types from Zod schemas.
  */
@@ -257,8 +283,26 @@ export function defineTool<T = unknown>(
         overridesBuiltInTool?: boolean;
         skipPermission?: boolean;
     }
-): Tool<T> {
+): LocalTool<T> {
     return { name, ...config };
+}
+
+/**
+ * Helper to define a provider-hosted/native tool.
+ */
+export function defineNativeTool(
+    name: string,
+    config: {
+        description?: string;
+        properties?: Record<string, unknown>;
+        overridesBuiltInTool?: boolean;
+    } = {}
+): NativeTool {
+    return {
+        type: "native",
+        name,
+        ...config,
+    };
 }
 
 export interface ToolCallRequestPayload {

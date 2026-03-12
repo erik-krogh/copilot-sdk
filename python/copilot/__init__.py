@@ -6,7 +6,7 @@ JSON-RPC based SDK for programmatic control of GitHub Copilot CLI
 
 from .client import CopilotClient
 from .session import CopilotSession
-from .tools import define_tool
+from .tools import define_native_tool, define_tool
 from .types import (
     AzureProviderOptions,
     ConnectionState,
@@ -79,5 +79,6 @@ __all__ = [
     "ToolHandler",
     "ToolInvocation",
     "ToolResult",
+    "define_native_tool",
     "define_tool",
 ]

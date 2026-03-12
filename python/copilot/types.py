@@ -195,9 +195,11 @@ ToolHandler = Callable[[ToolInvocation], ToolResult | Awaitable[ToolResult]]
 class Tool:
     name: str
     description: str
-    handler: ToolHandler
+    handler: ToolHandler | None
     parameters: dict[str, Any] | None = None
     overrides_built_in_tool: bool = False
+    type: Literal["function", "native"] = "function"
+    properties: dict[str, Any] | None = None
     skip_permission: bool = False
 
 

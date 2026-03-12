@@ -89,7 +89,7 @@ Follow these steps to embed the CLI:
 1. Run `go get -tool github.com/github/copilot-sdk/go/cmd/bundler`. This is a one-time setup step per project.
 2. Run `go tool bundler` in your build environment just before building your application.
 
-That's it! When your application calls `copilot.NewClient` without a `CLIPath` nor the `COPILOT_CLI_PATH` environment variable, the SDK will automatically install the embedded CLI to a cache directory and use it for all operations.
+That's it! When your application calls `copilot.NewClient` without a `CLIPath`, the SDK will automatically install the embedded CLI to a cache directory and use it for all operations.
 
 ## API Reference
 
@@ -131,7 +131,7 @@ Event types: `SessionLifecycleCreated`, `SessionLifecycleDeleted`, `SessionLifec
 
 **ClientOptions:**
 
-- `CLIPath` (string): Path to CLI executable (default: "copilot" or `COPILOT_CLI_PATH` env var)
+- `CLIPath` (string): Path to CLI executable
 - `CLIUrl` (string): URL of existing CLI server (e.g., `"localhost:8080"`, `"http://127.0.0.1:9000"`, or just `"8080"`). When provided, the client will not spawn a CLI process.
 - `Cwd` (string): Working directory for CLI process
 - `Port` (int): Server port for TCP mode (default: 0 for random)
@@ -268,6 +268,25 @@ session, _ := client.CreateSession(context.Background(), &copilot.SessionConfig{
 ```
 
 When the model selects a tool, the SDK automatically runs your handler (in parallel with other calls) and responds to the CLI's `tool.call` with the handler's result.
+
+The SDK also supports provider-hosted native tools via `DefineNativeTool`. This is useful for Responses API tools such as `web_search`, where the tool definition is supplied by your code but execution happens on the model provider side rather than through a local Go handler.
+
+```go
+webSearch := copilot.DefineNativeTool(
+    "web_search",
+    "Search the web",
+    map[string]any{"external_web_access": false},
+)
+
+session, _ := client.CreateSession(context.Background(), &copilot.SessionConfig{
+    Model:               "gpt-5.4",
+    Tools:               []copilot.Tool{webSearch},
+    AvailableTools:      []string{"web_search"},
+    OnPermissionRequest: copilot.PermissionHandler.ApproveAll,
+})
+```
+
+Native tools require a Responses API-compatible model/provider. The SDK forwards them to the CLI/runtime, which rejects them on non-Responses paths.
 
 #### Overriding Built-in Tools
 
@@ -607,10 +626,6 @@ client := copilot.NewClient(nil) // Uses stdio by default
 ### TCP
 
 Communicates with CLI via TCP socket. Useful for distributed scenarios.
-
-## Environment Variables
-
-- `COPILOT_CLI_PATH` - Path to the Copilot CLI executable
 
 ## License
 
