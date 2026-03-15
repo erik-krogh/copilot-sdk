@@ -231,7 +231,7 @@ class TestOverridesBuiltInTool:
 class TestNativeTools:
     @pytest.mark.asyncio
     async def test_native_tool_is_serialized_for_create_session(self):
-        client = CopilotClient({"cli_path": CLI_PATH})
+        client = CopilotClient(SubprocessConfig(cli_path=CLI_PATH))
         await client.start()
 
         try:
@@ -264,7 +264,7 @@ class TestNativeTools:
 
     @pytest.mark.asyncio
     async def test_native_tool_is_serialized_for_resume_session(self):
-        client = CopilotClient({"cli_path": CLI_PATH})
+        client = CopilotClient(SubprocessConfig(cli_path=CLI_PATH))
         await client.start()
 
         try:

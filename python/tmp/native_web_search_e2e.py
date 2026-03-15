@@ -2,7 +2,7 @@ import asyncio
 import os
 import sys
 
-from copilot import CopilotClient, PermissionHandler, define_native_tool
+from copilot import CopilotClient, PermissionHandler, SubprocessConfig, define_native_tool
 
 
 async def main() -> int:
@@ -15,7 +15,12 @@ async def main() -> int:
     print(f"Using CLI from {cli_path}")
     print(f"Using model {model}")
 
-    client = CopilotClient({"cli_path": cli_path, "log_level": "info"})
+    client = CopilotClient(
+        SubprocessConfig(
+            cli_path=cli_path,
+            log_level="info",
+        )
+    )
     try:
         session = await client.create_session(
             {
