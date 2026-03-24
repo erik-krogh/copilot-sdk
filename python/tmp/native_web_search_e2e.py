@@ -23,27 +23,23 @@ async def main() -> int:
     )
     try:
         session = await client.create_session(
-            {
-                "model": model,
-                "tools": [
-                    define_native_tool(
-                        "web_search",
-                        properties={"external_web_access": False},
-                    )
-                ],
-                "available_tools": ["web_search"],
-                "on_permission_request": PermissionHandler.approve_all,
-            }
+            model=model,
+            tools=[
+                define_native_tool(
+                    "web_search",
+                    properties={"external_web_access": False},
+                )
+            ],
+            available_tools=["web_search"],
+            on_permission_request=PermissionHandler.approve_all,
         )
 
         response = await session.send_and_wait(
-            {
-                "prompt": (
-                    "Using the web_search tool, answer this question about the GitHub Copilot SDK: "
-                    "What class do you instantiate to connect to the Copilot CLI, "
-                    "and what protocol does it use to communicate with the CLI server?"
-                )
-            },
+            (
+                "Using the web_search tool, answer this question about the GitHub Copilot SDK: "
+                "What class do you instantiate to connect to the Copilot CLI, "
+                "and what protocol does it use to communicate with the CLI server?"
+            ),
             timeout=120,
         )
 
